@@ -137,34 +137,3 @@ postman/BankingManagementSystem.postman_collection.json
 
 The collection includes variables for `baseUrl`, `token`, `accountNumber`, and `secondAccountNumber`.
 
-## Common Interview Questions
-
-1. Why did you use layered architecture?
-   - It separates web concerns, business logic, persistence, entities, and error handling. This makes the system easier to test, explain, and maintain.
-
-2. Why use DTOs instead of exposing entities directly?
-   - DTOs keep API contracts stable, avoid leaking persistence details, and let validation rules live at the request boundary.
-
-3. How is password security handled?
-   - Passwords are never stored as plain text. They are hashed with BCrypt through Spring Security's `PasswordEncoder`.
-
-4. How does JWT authentication work here?
-   - Login returns a signed JWT. The filter validates the token on every protected request and loads the authenticated user into the security context.
-
-5. How do you prevent users from accessing other accounts?
-   - Every account operation compares the account owner's email with the authenticated principal email.
-
-6. How do you prevent overdrafts?
-   - Withdrawals and transfers compare the requested amount with the current account balance and throw `InsufficientBalanceException` if the balance is too low.
-
-7. How do you handle concurrent transfers?
-   - Account rows are loaded with pessimistic write locks during deposit, withdrawal, and transfer operations.
-
-8. Why does a transfer create two transaction rows?
-   - Each account gets its own ledger entry and balance-after value. This makes account statements simple and accurate.
-
-9. What happens if the transfer credit succeeds but the debit fails?
-   - The service method is annotated with `@Transactional`, so all database changes roll back if any step fails.
-
-10. How would you improve this for production?
-    - Add refresh tokens, audit logging, idempotency keys, rate limiting, account types, admin APIs, monitoring, and integration tests with Testcontainers.
